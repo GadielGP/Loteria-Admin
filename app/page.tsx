@@ -1,31 +1,31 @@
 "use client"
 import { useState, useEffect } from "react"
 
-const palabras = [
-  "Motivación",
-  "Liderazgo",
-  "Comunicación",
-  "Trabajo en equipo",
-  "Clima laboral",
-  "Relaciones informales",
-  "Satisfacción laboral",
-  "Productividad",
-  "Supervisión",
-  "Dinámica de grupo",
-  "Sentido de pertenencia",
-  "Incentivos sociales",
-  "Participación",
-  "Comportamiento humano",
-  "Organización informal",
-  "Experimentos de Hawthorne"
+const cartas = [
+  { nombre: "Elton Mayo", imagen: "/imgs/elton-mayo.jpg" },
+  { nombre: "Western Electric", imagen: "/imgs/western-electric.jpg" },
+  { nombre: "Factores psicológicos", imagen: "/imgs/factores-psicologicos.jpg" },
+  { nombre: "Grupos informales", imagen: "/imgs/grupos-informales.jpg" },
+  { nombre: "Experimentos de Hawthorne", imagen: "/imgs/hawthorne.jpg" },
+  { nombre: "Hombre social", imagen: "/imgs/hombre-social.jpg" },
+  { nombre: "Psicología", imagen: "/imgs/psicologia.jpg" },
+  { nombre: "Reconocimiento", imagen: "/imgs/reconocimiento.jpg" },
+  { nombre: "Supervisión", imagen: "/imgs/supervision.jpg" },
+  { nombre: "Administración científica", imagen: "/imgs/admin-cientifica.jpg" },
+  { nombre: "Taylor", imagen: "/imgs/taylor.jpg" },
+  { nombre: "Clima organizacional", imagen: "/imgs/clima.jpg" },
+  { nombre: "Relaciones sociales", imagen: "/imgs/relaciones.jpg" },
+  { nombre: "Comunicación", imagen: "/imgs/comunicacion.jpg" },
+  { nombre: "Necesidad de pertenencia", imagen: "/imgs/pertenencia.jpg" },
+  { nombre: "Sistema social", imagen: "/imgs/sistema-social.jpg" }
 ]
 
-function mezclarArray(array: string[]) {
+function mezclarArray(array: any[]) {
   return [...array].sort(() => Math.random() - 0.5)
 }
 
 export default function Home() {
-  const [carton, setCarton] = useState<string[]>([])
+  const [carton, setCarton] = useState<typeof cartas>([])
   const [seleccionadas, setSeleccionadas] = useState<string[]>([])
   const [modoJuego, setModoJuego] = useState("completa")
   const [ganador, setGanador] = useState(false)
@@ -35,15 +35,15 @@ export default function Home() {
   }, [])
 
   const generarLoteria = () => {
-    const mezcladas = mezclarArray(palabras)
+    const mezcladas = mezclarArray(cartas)
     setCarton(mezcladas.slice(0, 16))
     setSeleccionadas([])
     setGanador(false)
   }
 
   const verificarGanador = (seleccion: string[]) => {
-    const indices = carton.map((p, i) =>
-      seleccion.includes(p) ? i : null
+    const indices = carton.map((carta, i) =>
+      seleccion.includes(carta.nombre) ? i : null
     )
 
     const tiene = (arr: number[]) =>
@@ -68,15 +68,12 @@ export default function Home() {
       [3,6,9,12]
     ]
 
-    if (modoJuego === "completa") {
-      if (seleccion.length === 16) return true
+    if (modoJuego === "completa" && seleccion.length === 16) {
+      return true
     }
 
     if (modoJuego === "linea") {
-      if (
-        filas.some(tiene) ||
-        columnas.some(tiene)
-      ) return true
+      if (filas.some(tiene) || columnas.some(tiene)) return true
     }
 
     if (modoJuego === "diagonal") {
@@ -86,15 +83,15 @@ export default function Home() {
     return false
   }
 
-  const toggleSeleccion = (palabra: string) => {
+  const toggleSeleccion = (nombre: string) => {
     if (ganador) return
 
     let nuevaSeleccion
 
-    if (seleccionadas.includes(palabra)) {
-      nuevaSeleccion = seleccionadas.filter(p => p !== palabra)
+    if (seleccionadas.includes(nombre)) {
+      nuevaSeleccion = seleccionadas.filter(p => p !== nombre)
     } else {
-      nuevaSeleccion = [...seleccionadas, palabra]
+      nuevaSeleccion = [...seleccionadas, nombre]
     }
 
     setSeleccionadas(nuevaSeleccion)
@@ -111,6 +108,7 @@ export default function Home() {
         Lotería - Relaciones Humanas
       </h1>
 
+      {/* MODOS DE JUEGO */}
       <div className="flex gap-2 mb-4 flex-wrap justify-center">
         <button
           onClick={() => setModoJuego("completa")}
@@ -147,34 +145,37 @@ export default function Home() {
         </div>
       )}
 
+      {/* GRID 4x4 */}
       <div className="grid grid-cols-4 gap-3 w-full max-w-md">
-        {carton.map((palabra, index) => (
+        {carton.map((carta, index) => (
           <div
-          key={index}
-          onClick={() => toggleSeleccion(palabra)}
-          className={`
-            h-24 md:h-28
-            flex items-center justify-center
-            text-center
-            px-2
-            rounded-xl
-            text-xs md:text-sm
-            font-semibold
-            text-black
-            cursor-pointer
-            transition
-            shadow
-            break-words
-            leading-tight
-            ${
-              seleccionadas.includes(palabra)
-                ? "bg-yellow-300 scale-95"
-                : "bg-gray-200"
-            }
-          `}
-        >
-          {palabra}
-        </div>
+            key={index}
+            onClick={() => toggleSeleccion(carta.nombre)}
+            className={`
+              h-40 sm:h-44
+              flex flex-col
+              rounded-xl
+              cursor-pointer
+              transition
+              shadow
+              overflow-hidden
+              ${
+                seleccionadas.includes(carta.nombre)
+                  ? "bg-blue-300 scale-95"
+                  : "bg-white"
+              }
+            `}
+          >
+            <img
+              src={carta.imagen}
+              alt={carta.nombre}
+              className="w-full h-24 object-cover"
+            />
+
+            <div className="flex-1 flex items-center justify-center px-2 text-xs sm:text-sm font-semibold text-black text-center break-words leading-tight">
+              {carta.nombre}
+            </div>
+          </div>
         ))}
       </div>
 
